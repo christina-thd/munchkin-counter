@@ -68,6 +68,16 @@ function newContext(AudioContextClass) {
   }
 }
 
+/** A copy in random order, every order as likely (sorting by a random comparison isn't). */
+function shuffled(list) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 export class Music {
   #enabled = storage.get(SETTING_KEY) !== 'off';
   /** @type {'home' | 'game' | null} */
@@ -334,6 +344,7 @@ export class Music {
     this.#fadeIn = true;
     this.#song = song;
     this.#lastTune = song.tune.name;
+    if (this.#audition == null) this.#markPlayed(song.tune.name);
   }
 
   /** The tune listened to on the test page, the start page's tune, or the next of the shuffled playlist. */
@@ -354,19 +365,33 @@ export class Music {
    */
   #nextFromPlaylist() {
     const names = TUNES.map((t) => t.name);
-    let playlist = [];
-    try {
-      playlist = JSON.parse(storage.get(PLAYLIST_KEY) ?? '[]').filter((name) => names.includes(name));
-    } catch {
-      // nothing saved, or something unreadable: a new order
-    }
+    let playlist = this.#savedPlaylist();
     if (!playlist.length) {
-      playlist = [...names].sort(() => Math.random() - 0.5);
+      playlist = shuffled(names);
       if (playlist.length > 1 && playlist[0] === this.#lastTune) playlist.push(playlist.shift());
     }
     const next = playlist.shift();
     storage.set(PLAYLIST_KEY, JSON.stringify(playlist));
     return names.indexOf(next);
+  }
+
+  /** The tunes still to play in this order (none: a new order is due). */
+  #savedPlaylist() {
+    const names = TUNES.map((t) => t.name);
+    try {
+      return JSON.parse(storage.get(PLAYLIST_KEY) ?? '[]').filter((name) => names.includes(name));
+    } catch {
+      return [];              // nothing saved, or something unreadable: a new order
+    }
+  }
+
+  /**
+   * A tune that played any other way (the start page's tune) counts as played: the shuffle doesn't bring it
+   * back until every other tune has had its turn.
+   */
+  #markPlayed(name) {
+    const playlist = this.#savedPlaylist();
+    if (playlist.includes(name)) storage.set(PLAYLIST_KEY, JSON.stringify(playlist.filter((n) => n !== name)));
   }
 
   #playBar(song, start, beat) {
