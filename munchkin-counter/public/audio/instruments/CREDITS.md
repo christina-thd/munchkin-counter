@@ -1,6 +1,6 @@
 # Instrument sounds
 
-The note recordings in this folder (nylon guitar, upright bass, taiko drum, piano, bassoon)
+The note recordings in this folder (nylon guitar, upright bass, taiko drum, piano, bassoon, cello)
 come from the
 **FluidR3_GM** soundfont, as published note by note by the midi-js-soundfonts project:
 https://github.com/gleitz/midi-js-soundfonts

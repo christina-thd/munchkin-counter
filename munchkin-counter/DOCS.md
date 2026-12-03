@@ -80,7 +80,8 @@ negative gear, level changes, and a change of sex. Tap the screen once after ope
 Add `#sounds` to the end of the address to hear every sound.
 
 There's also quiet Renaissance tavern music: original tunes of about 3 minutes each (tavern, dungeon, spooky,
-mystery, adventure and a comic bassoon), played in random order, each fading into the next. The start page plays
+mystery, adventure, a comic bassoon, piano solos and a cello), played in random order, each fading into the next. Every
+tune plays once before any comes back. The start page plays
 Torchlight Fading. Add `#music` to the end of the address to listen to each tune.
 
 The speaker button (on the dashboard's top bar and in the start page's corner) opens the **Sound** settings: sound

@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.1.0
+- New songs, music improvements
+
 ## 3.0.1
 - Fixes in the report and sound settings
 

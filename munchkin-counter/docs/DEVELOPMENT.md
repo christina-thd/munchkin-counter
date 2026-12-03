@@ -107,8 +107,12 @@ dashboard's announcer, sounds and level watching only run while its view is show
 
 **Music:** `js/table/music.js` plays the tunes in `js/table/tunes.js` with the Web Audio API: each note is the
 nearest recorded note in `public/audio/instruments/`, played slightly faster or slower, scheduled a little ahead.
-The start page plays one tune; a game shuffles the rest (the order is kept per screen in localStorage). If you add
-a tune that goes lower or higher than the others, check its notes still have a recording near them.
+The start page plays one tune; a game shuffles them all: every tune plays once before any comes back, the start
+page's included once it has played there (the order is kept per screen in localStorage). The recordings start
+loading with the page, one instrument after another, the guitar first; a TV waits for the guitar before the first
+tune. Each tune's `style` picks its arrangement (a band, a piano solo, a cello over a guitar…), and chords may be
+sevenths (`G7`, `Cmaj7`, `Am7`). If you add a tune that goes lower or higher than the others, check its notes
+still have a recording near them.
 
 **Winning:** a player at level 10 ends the game. Changes to its players are refused (409) until `undoWin` puts the
 winner back to their level before; starting, switching and deleting games still work. A game with a winner is

@@ -6,6 +6,9 @@
 //   mystery   intrigue, like a tabletop quest's puzzles: the tavern band with a quieter drum
 //   adventure a heroic fantasy campaign (D&D-style): strummed chords, the bass on the strong beats, a marching drum
 //   goblin    comic and sneaky, no guitar: a tiptoeing bassoon over an oom-pah of bass and soft piano
+//   piano     piano solo, calm or wistful: flowing broken chords under a singing tune
+//   midnight  piano solo, dark or mysterious: low, hollow chords and lots of space
+//   cello     the tune deep on a cello, over a soft guitar
 //
 // Every tune moves at 95–100 beats a minute and lasts about 3 minutes (`seconds` if set: Torchlight Fading, the
 // start page's, 5). Each has four sections of 8 bars, A B C D, played in turn (formOf); when a section comes back
@@ -17,7 +20,7 @@
 /**
  * @typedef {object} Tune
  * @property {string} name
- * @property {'tavern' | 'dungeon' | 'spooky' | 'mystery' | 'adventure' | 'goblin'} [style]
+ * @property {'tavern' | 'dungeon' | 'spooky' | 'mystery' | 'adventure' | 'goblin' | 'piano' | 'midnight' | 'cello'} [style]
  * @property {number} tempo
  * @property {3 | 4} beats
  * @property {number} [seconds]   how long it plays (TUNE_SECONDS if not set)
@@ -346,6 +349,144 @@ export const TUNES = Object.freeze([
       melody: 'G4/1 Bb4/1 D5/1 G5/1 | F5/1.5 C5/0.5 A4/2 | G4/1.5 Eb4/0.5 Bb4/2 | A4/2 F#4/2 | Bb4/1.5 A4/0.5 G4/1 D4/1 | Eb4/1 G4/1 C5/2 | D5/1.5 C5/0.5 A4/1 F#4/1 | G4/4',
     },
   },
+
+  // ----- piano solo, calm and wistful (the tunes stay at A5 or below: the recordings stop at Gb4) -----
+  {
+    name: 'Candle by the Window',
+    style: 'piano',
+    tempo: 96,
+    beats: 3,
+    A: {
+      chords: 'C G Am7 Em7 Fmaj7 C Dm7 G7',
+      melody: 'E5/1 G5/0.5 E5/0.5 C5/1 | D5/1 B4/0.5 D5/0.5 G5/1 | E5/0.5 D5/0.5 C5/0.5 E5/0.5 A5/1 | G5/1.5 E5/0.5 B4/1 | A4/0.5 C5/0.5 E5/1 F5/0.5 E5/0.5 | E5/1 C5/0.5 G4/0.5 C5/1 | D5/0.5 F5/0.5 A5/1 F5/0.5 D5/0.5 | D5/1 B4/0.5 A4/0.5 G4/1',
+    },
+    B: {
+      chords: 'Am Fmaj7 C G7 Am Dm7 G7 C',
+      melody: 'A4/0.5 C5/0.5 E5/0.5 A5/0.5 G5/0.5 E5/0.5 | F5/1.5 E5/0.5 C5/1 | G5/0.5 E5/0.5 C5/0.5 E5/0.5 G5/1 | F5/1 D5/1 B4/1 | C5/0.5 B4/0.5 A4/0.5 C5/0.5 E5/1 | F5/0.5 E5/0.5 D5/0.5 F5/0.5 A5/1 | G5/0.5 F5/0.5 D5/0.5 B4/0.5 D5/1 | C5/3',
+    },
+    C: {
+      chords: 'F G Em7 Am Dm7 E Am G7',
+      melody: 'A5/1 F5/0.5 C5/0.5 F5/1 | G5/1 D5/0.5 B4/0.5 D5/1 | E5/0.5 G5/0.5 B4/1 D5/0.5 E5/0.5 | C5/1.5 B4/0.5 A4/1 | D5/0.5 F5/0.5 A5/0.5 F5/0.5 D5/0.5 C5/0.5 | B4/1 E5/1 G#5/1 | A5/1.5 E5/0.5 C5/1 | B4/0.5 D5/0.5 F5/1 D5/1',
+    },
+    D: {
+      chords: 'C Em7 F C Dm7 G7 C C',
+      melody: 'G5/0.5 E5/0.5 G5/0.5 C5/0.5 E5/1 | G5/1 B4/0.5 D5/0.5 E5/1 | A5/0.5 G5/0.5 F5/0.5 C5/0.5 A4/1 | G4/0.5 C5/0.5 E5/2 | F5/1 D5/0.5 A4/0.5 D5/1 | B4/0.5 D5/0.5 F5/0.5 D5/0.5 B4/0.5 G4/0.5 | E4/0.5 G4/0.5 C5/0.5 E5/0.5 G5/1 | C5/3',
+    },
+  },
+  {
+    name: 'Letters Never Sent',
+    style: 'piano',
+    tempo: 95,
+    beats: 4,
+    A: {
+      chords: 'Em Cmaj7 G D Em Am7 B7 Em',
+      melody: 'B4/1 E5/0.5 F#5/0.5 G5/1.5 F#5/0.5 | E5/1 G5/0.5 E5/0.5 B4/2 | D5/0.5 B4/0.5 G4/1 B4/0.5 D5/0.5 G5/1 | F#5/1.5 E5/0.5 D5/1 A4/1 | G4/0.5 B4/0.5 E5/1 G5/1.5 E5/0.5 | C5/0.5 E5/0.5 A5/1 G5/0.5 E5/0.5 C5/1 | B4/1 D#5/0.5 F#5/0.5 A5/1 F#5/1 | E5/4',
+    },
+    B: {
+      chords: 'C D G Em7 Am7 D7 G B7',
+      melody: 'E5/1.5 G5/0.5 E5/1 C5/1 | F#5/0.5 A5/0.5 F#5/0.5 D5/0.5 A4/2 | G5/1 D5/0.5 B4/0.5 D5/1 G5/1 | B4/0.5 D5/0.5 E5/1 G5/2 | C5/0.5 B4/0.5 A4/1 C5/0.5 E5/0.5 G5/1 | F#5/1 C5/1 A4/0.5 C5/0.5 D5/1 | G5/0.5 F#5/0.5 D5/1 B4/2 | D#5/1 F#5/1 B4/2',
+    },
+    C: {
+      chords: 'Am Em Cmaj7 G Am7 Em F#dim B7',
+      melody: 'A4/0.5 C5/0.5 E5/1 A5/1.5 G5/0.5 | G5/1 E5/0.5 B4/0.5 E5/2 | E5/0.5 G5/0.5 B4/1 C5/1 E5/1 | D5/1.5 B4/0.5 G4/2 | C5/1 E5/0.5 G5/0.5 A5/1 E5/1 | G5/0.5 E5/0.5 B4/1 G4/0.5 B4/0.5 E5/1 | A4/1 C5/1 F#5/1 A5/1 | F#5/2 D#5/1 B4/1',
+    },
+    D: {
+      chords: 'Em Am7 D7 Gmaj7 Cmaj7 Am B7 Em',
+      melody: 'G5/1.5 F#5/0.5 E5/1 B4/1 | C5/0.5 E5/0.5 G5/1 E5/0.5 C5/0.5 A4/1 | F#4/0.5 A4/0.5 C5/1 D5/1 F#5/1 | B4/1 D5/1 F#5/2 | E5/0.5 G5/0.5 B4/1 C5/0.5 E5/0.5 G5/1 | A5/1.5 G5/0.5 E5/1 C5/1 | B4/0.5 D#5/0.5 F#5/1 A5/1 F#5/0.5 D#5/0.5 | E5/4',
+    },
+  },
+
+  // ----- midnight: piano solo, dark and mysterious -----
+  {
+    name: 'The Drowned Chapel',
+    style: 'midnight',
+    tempo: 96,
+    beats: 4,
+    A: {
+      chords: 'Cm Cm Ab G Cm Fm G Cm',
+      melody: 'C5/3 Eb5/1 | D5/2 G4/2 | Ab4/2 C5/2 | B4/4 | G4/1 C5/1 Eb5/2 | F5/2 Ab5/1 F5/1 | D5/2 B4/2 | C5/4',
+    },
+    B: {
+      chords: 'Ab Eb Fm G Ab Eb G Cm',
+      melody: 'Eb5/2 C5/2 | Bb4/2 G4/2 | Ab4/1 C5/1 F5/2 | G5/2 D5/2 | Ab5/3 G5/1 | G5/2 Eb5/2 | F5/1 D5/1 B4/2 | C5/4',
+    },
+    C: {
+      chords: 'Fm Cm Fm G Ab Fm Ddim G',
+      melody: 'F4/2 Ab4/2 | G4/2 Eb5/2 | C5/1 Ab4/1 F4/2 | G4/4 | C5/2 Eb5/2 | Ab5/2 F5/2 | F5/1 D5/1 Ab4/2 | B4/4',
+    },
+    D: {
+      chords: 'Cm G Ab Eb Fm Cm G Cm',
+      melody: 'Eb5/1 D5/1 C5/2 | B4/2 D5/2 | C5/1 Eb5/1 Ab5/2 | G5/4 | F5/1 Eb5/1 C5/2 | Eb5/2 G4/2 | B4/1 D5/1 F5/1 D5/1 | C5/4',
+    },
+  },
+  {
+    name: 'Whispers in the Archive',
+    style: 'midnight',
+    tempo: 98,
+    beats: 3,
+    A: {
+      chords: 'Bm G Bm F# Bm Em F# Bm',
+      melody: 'B4/1 D5/1 F#5/1 | G5/2 D5/1 | F#5/1 D5/1 B4/1 | C#5/2 A#4/1 | B4/1 F#5/1 D5/1 | E5/1 G5/1 B4/1 | A#4/1 C#5/1 F#5/1 | B4/3',
+    },
+    B: {
+      chords: 'G D A Bm G Em F# Bm',
+      melody: 'D5/1 G5/1 B4/1 | A4/2 F#5/1 | E5/1 C#5/1 A4/1 | D5/3 | B4/1 D5/1 G5/1 | G5/1.5 F#5/0.5 E5/1 | C#5/2 A#4/1 | B4/3',
+    },
+    C: {
+      chords: 'Em Bm C#dim F# Em Bm F# F#',
+      melody: 'E5/2 G5/1 | F#5/2 D5/1 | E5/1 C#5/1 G5/1 | F#5/3 | G5/1 E5/1 B4/1 | D5/1 F#5/1 B4/1 | A#4/1 C#5/1 E5/1 | F#5/3',
+    },
+    D: {
+      chords: 'Bm A G F# Em G F# Bm',
+      melody: 'F#5/1 D5/1 B4/1 | C#5/1 E5/1 A5/1 | G5/2 B4/1 | A#4/3 | B4/1 E5/1 G5/1 | F#5/1 D5/1 B4/1 | C#5/1 A#4/1 F#4/1 | B4/3',
+    },
+  },
+  {
+    name: 'The Bell Beneath the Lake',
+    style: 'midnight',
+    tempo: 96,
+    beats: 4,
+    A: {
+      chords: 'Fm Dbmaj7 Ab C7 Fm Bbm7 C7 Fm',
+      melody: 'C5/1.5 F5/0.5 Ab5/2 | F5/1 Ab5/0.5 F5/0.5 C5/2 | Eb5/1.5 C5/0.5 Ab4/1 C5/1 | Bb4/1 G4/1 E5/2 | F5/0.5 G5/0.5 Ab5/1 F5/1 C5/1 | Db5/1.5 F5/0.5 Ab5/1 F5/1 | E5/1 G5/0.5 E5/0.5 Bb4/1 C5/1 | C5/1 F4/3',
+    },
+    B: {
+      chords: 'Db Ab Bbm7 Fm Dbmaj7 Eb C7 C',
+      melody: 'F5/1.5 Db5/0.5 Ab4/2 | Eb5/1 C5/0.5 Eb5/0.5 Ab5/2 | Ab5/1 F5/1 Db5/1.5 Bb4/0.5 | C5/3 r/1 | Ab4/0.5 C5/0.5 F5/1 Db5/2 | G5/1.5 Eb5/0.5 Bb4/1 Eb5/1 | E5/1 C5/1 Bb4/0.5 C5/0.5 E5/1 | G5/4',
+    },
+    C: {
+      chords: 'Bbm Fm Gdim C7 Ab Dbmaj7 Bbm7 C',
+      melody: 'Bb4/1.5 Db5/0.5 F5/2 | C5/1 Ab4/1 F4/1 Ab4/1 | G4/0.5 Bb4/0.5 Db5/1 G5/2 | E5/1.5 C5/0.5 Bb4/2 | Eb5/1 Ab5/1 Eb5/1 C5/1 | F5/1.5 C5/0.5 Ab4/2 | Db5/0.5 F5/0.5 Ab5/1 F5/1 Db5/1 | E5/2 G4/2',
+    },
+    D: {
+      chords: 'Fm Eb Dbmaj7 C7 Fm Bbm7 C7 Fm',
+      melody: 'Ab5/1.5 G5/0.5 F5/1 C5/1 | G5/1 Eb5/1 Bb4/1.5 Eb5/0.5 | F5/1 C5/0.5 Db5/0.5 Ab4/2 | E5/3 r/1 | F5/0.5 C5/0.5 Ab4/1 C5/1 F5/1 | Bb4/0.5 Db5/0.5 F5/1 Ab5/2 | G5/1 E5/0.5 C5/0.5 Bb4/1 E5/1 | F5/4',
+    },
+  },
+
+  // ----- cello: the tune deep on a cello, over a soft guitar -----
+  {
+    name: 'The Old Oak Remembers',
+    style: 'cello',
+    tempo: 96,
+    beats: 4,
+    A: {
+      chords: 'Gm Eb Bb F Gm Cm D7 Gm',
+      melody: 'G4/1.5 Bb4/0.5 D5/2 | Eb5/1 D5/0.5 Bb4/0.5 G4/2 | r/1 F5/1 D5/1.5 Bb4/0.5 | C5/2 A4/1 r/1 | G4/0.5 Bb4/0.5 D5/1 G5/2 | Eb5/1.5 D5/0.5 C5/1 G4/1 | r/1 F#4/1 A4/0.5 C5/0.5 D5/1 | Bb4/1 G4/2 r/1',
+    },
+    B: {
+      chords: 'Bb F Gm D Eb Bb Cm D',
+      melody: 'D5/2 F5/1 D5/1 | C5/1.5 A4/0.5 F4/2 | r/1 Bb4/0.5 D5/0.5 G5/1.5 F5/0.5 | F#5/2 D5/1 r/1 | Eb5/1 G5/1.5 Eb5/0.5 Bb4/1 | D5/2 r/1 Bb4/1 | C5/0.5 Eb5/0.5 G4/1 C5/2 | A4/1.5 F#4/0.5 A4/1 r/1',
+    },
+    C: {
+      chords: 'Cm Gm Eb Bb Cm Gm Eb D7',
+      melody: 'G4/1 C5/1 Eb5/2 | D5/1.5 Bb4/0.5 G4/1 r/1 | Bb4/0.5 Eb5/0.5 G5/2 Eb5/1 | F5/1 D5/1 Bb4/2 | r/1 Eb5/1 C5/1 G4/1 | Bb4/1.5 A4/0.5 G4/2 | Eb5/2 Bb4/1 G4/1 | D5/1 C5/0.5 A4/0.5 F#4/2',
+    },
+    D: {
+      chords: 'Gm F Eb D Gm Cm D7 Gm',
+      melody: 'G5/2 D5/1 Bb4/1 | F5/1.5 C5/0.5 A4/2 | Eb5/1 Bb4/1 G4/1.5 Bb4/0.5 | D5/2 A4/1 r/1 | r/1 G4/0.5 Bb4/0.5 D5/2 | G5/1 Eb5/1 C5/1.5 Eb5/0.5 | D5/1 F#5/1 A4/1 C5/1 | G4/3 r/1',
+    },
+  },
 ]);
 
 // ----- notes and chords -----
@@ -359,12 +500,18 @@ export function noteFrequency(name) {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
-/** "F#m", "Edim" → its root, third and fifth around octave 3 (Hz), lowest first. */
+const CHORD_STEPS = {
+  '': [0, 4, 7], m: [0, 3, 7], dim: [0, 3, 6], 7: [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10],
+};
+
+/**
+ * "F#m", "Edim" → its root, third and fifth around octave 3 (Hz), lowest first; a seventh chord ("G7", "Cmaj7",
+ * "Am7") has its seventh as a fourth tone.
+ */
 export function chordFrequencies(name) {
-  const [, root, kind] = /^([A-G][#b]?)(m|dim)?$/.exec(name);
+  const [, root, kind = ''] = /^([A-G][#b]?)(maj7|m7|m|dim|7)?$/.exec(name);
   const low = noteFrequency(`${root}3`);
-  const steps = kind === 'dim' ? [0, 3, 6] : kind === 'm' ? [0, 3, 7] : [0, 4, 7];
-  return steps.map((semis) => low * 2 ** (semis / 12));
+  return CHORD_STEPS[kind].map((semis) => low * 2 ** (semis / 12));
 }
 
 /**

@@ -5,7 +5,8 @@
 // semitones over just the range the tunes use, each played a little faster or slower for the notes in between.
 // A small, low band: a nylon guitar plays the chords and the tune, a plucked upright bass plays the roots, and a
 // low drum marks the bars, with only a touch of room echo; the goblin tunes swap the guitar for a bassoon and a
-// piano. Kept out on purpose: long held notes (a cello sounded like a choir or an organ), and anything high,
+// piano, the piano and midnight tunes are piano solos, and the cello tune is a deep cello over a soft
+// guitar. Kept out on purpose: anything high,
 // bowed or ringing (a fiddle, a tin whistle, a hammered dulcimer).
 // Until the recordings have loaded (or if they can't), a modelled plucked string (Karplus-Strong) plays instead;
 // not on a TV, whose slow processor plays a lighter version (see IS_TV below).
@@ -21,11 +22,12 @@ const SAMPLES = {
   guitar: { folder: 'acoustic_guitar_nylon', notes: 'E2 G2 Bb2 Db3 E3 G3 Bb3 Db4 E4 G4 Bb4 Db5', ring: 2.2 },
   drum: { folder: 'taiko_drum', notes: 'C3', ring: 0.8 },
   bass: { folder: 'acoustic_bass', notes: 'Db2 E2 G2 Bb2 Db3 E3', ring: 1.4 },
-  piano: { folder: 'acoustic_grand_piano', notes: 'C3 Eb3 Gb3 A3 C4 Eb4 Gb4', ring: 2.6 },
+  piano: { folder: 'acoustic_grand_piano', notes: 'Eb2 C3 Eb3 Gb3 A3 C4 Eb4 Gb4', ring: 2.6 },
   bassoon: { folder: 'bassoon', notes: 'C3 Eb3 Gb3 A3 C4 Eb4', ring: 0 },
+  cello: { folder: 'cello', notes: 'Eb3 Gb3', ring: 0 },
 };
 const MELODY = 0.5;            // the tavern tunes are written an octave above where the guitar plays them
-const DRUM_PITCH = 110;        // the drum recording (a C3) played a little lower: a deep, soft thump
+const DRUM_PITCH = 110;       // the drum recording (a C3) played a little lower: a deep, soft thump
 /** The start page plays this one tune, over and over. */
 const HOME_TUNE = TUNES.findIndex((t) => t.name === 'Torchlight Fading');
 /** @typedef {keyof typeof SAMPLES} Instrument */
@@ -68,6 +70,15 @@ function newContext(AudioContextClass) {
   }
 }
 
+function shuffled(list) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 export class Music {
   #enabled = storage.get(SETTING_KEY) !== 'off';
   /** @type {'home' | 'game' | null} */
@@ -79,6 +90,7 @@ export class Music {
   #strings = new Map();       // frequency → a modelled plucked string, made once (until the recordings load)
   /** @type {Partial<Record<Instrument, { freq: number, buffer: AudioBuffer }[]>>} */
   #samples = {};
+  #guitarDone = false;        // the guitar's recordings are in (or couldn't be loaded)
   #out = null;                // the current tune's own volume, for its fades: { wet, dry } gain nodes
   #fadeIn = false;            // the next tune fades in (not the first after music is switched on: that's instant)
   #lastTune = null;           // the name of the tune played last
@@ -93,6 +105,22 @@ export class Music {
     addEventListener('pointerdown', unlock);
     addEventListener('keydown', unlock);
     document.addEventListener('visibilitychange', () => this.#update());
+    // The recordings start loading with the page, not at the first tap: by then they're usually in, so the music
+    // starts at once. (The browser keeps the context silent until that tap; it can still load and decode.)
+    this.#prepare();
+  }
+
+  /** Makes the audio context, which starts loading the recordings; false without Web Audio. */
+  #prepare() {
+    if (this.#ctx) return true;
+    try {
+      // older Safari only has the webkit-prefixed name
+      const AudioContextClass = window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
+      this.#setUp(newContext(AudioContextClass));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   #level = savedVolume();
@@ -170,20 +198,16 @@ export class Music {
   // ----- starting and stopping -----
 
   #unlock() {
-    try {
-      // older Safari only has the webkit-prefixed name
-      const AudioContextClass = window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
-      if (!this.#ctx) this.#setUp(newContext(AudioContextClass));
-      if (this.#ctx.state === 'suspended') this.#ctx.resume();
-    } catch {
-      return;                 // no Web Audio: no music
-    }
+    if (!this.#prepare()) return;         // no Web Audio: no music
+    if (this.#ctx.state === 'suspended') this.#ctx.resume()?.then?.(() => this.#update(), () => {});
     this.#update();
   }
 
   #update() {
     const wanted = this.#audition != null || (this.#enabled && this.#mode != null);
-    const play = wanted && !document.hidden && this.#ctx?.state === 'running';
+    // a TV has no modelled string to play meanwhile: it waits for the guitar, so the first tune starts at its start
+    const ready = !IS_TV || this.#guitarDone;
+    const play = wanted && ready && !document.hidden && this.#ctx?.state === 'running';
     if (play && !this.#timer) this.#start();
     else if (!play && this.#timer) this.#stop();
   }
@@ -267,17 +291,26 @@ export class Music {
     this.#loadSamples();
   }
 
-  /** Loads every instrument's recorded notes; each instrument is used as soon as all its notes are in. */
-  #loadSamples() {
+  /**
+   * Loads every instrument's recorded notes, one instrument after another (all at once is slow on a TV), the
+   * guitar first: it's in every band. Each instrument is used as soon as all its notes are in.
+   */
+  async #loadSamples() {
     for (const [name, { folder, notes }] of Object.entries(SAMPLES)) {
-      Promise.all(notes.split(' ').map(async (note) => {
-        const response = await fetch(`audio/instruments/${folder}/${note}.mp3`);
-        if (!response.ok) throw new Error(`${folder}/${note}: ${response.status}`);
-        const buffer = await decodeAudio(this.#ctx, await response.arrayBuffer());
-        return { freq: noteFrequency(note), buffer };
-      }))
-        .then((list) => { this.#samples[name] = list; })
-        .catch((err) => console.warn('Music: using the modelled string instead of', name, err.message));
+      try {
+        this.#samples[name] = await Promise.all(notes.split(' ').map(async (note) => {
+          const response = await fetch(`audio/instruments/${folder}/${note}.mp3`);
+          if (!response.ok) throw new Error(`${folder}/${note}: ${response.status}`);
+          const buffer = await decodeAudio(this.#ctx, await response.arrayBuffer());
+          return { freq: noteFrequency(note), buffer };
+        }));
+      } catch (err) {
+        console.warn('Music: using the modelled string instead of', name, err.message);
+      }
+      if (name === 'guitar') {
+        this.#guitarDone = true;
+        this.#update();
+      }
     }
   }
 
@@ -334,6 +367,7 @@ export class Music {
     this.#fadeIn = true;
     this.#song = song;
     this.#lastTune = song.tune.name;
+    if (this.#audition == null) this.#markPlayed(song.tune.name);
   }
 
   /** The tune listened to on the test page, the start page's tune, or the next of the shuffled playlist. */
@@ -354,19 +388,33 @@ export class Music {
    */
   #nextFromPlaylist() {
     const names = TUNES.map((t) => t.name);
-    let playlist = [];
-    try {
-      playlist = JSON.parse(storage.get(PLAYLIST_KEY) ?? '[]').filter((name) => names.includes(name));
-    } catch {
-      // nothing saved, or something unreadable: a new order
-    }
+    let playlist = this.#savedPlaylist();
     if (!playlist.length) {
-      playlist = [...names].sort(() => Math.random() - 0.5);
+      playlist = shuffled(names);
       if (playlist.length > 1 && playlist[0] === this.#lastTune) playlist.push(playlist.shift());
     }
     const next = playlist.shift();
     storage.set(PLAYLIST_KEY, JSON.stringify(playlist));
     return names.indexOf(next);
+  }
+
+  /** The tunes still to play in this order (none: a new order is due). */
+  #savedPlaylist() {
+    const names = TUNES.map((t) => t.name);
+    try {
+      return JSON.parse(storage.get(PLAYLIST_KEY) ?? '[]').filter((name) => names.includes(name));
+    } catch {
+      return [];              // nothing saved, or something unreadable: a new order
+    }
+  }
+
+  /**
+   * A tune that played any other way (the start page's tune) counts as played: the shuffle doesn't bring it
+   * back until every other tune has had its turn.
+   */
+  #markPlayed(name) {
+    const playlist = this.#savedPlaylist();
+    if (playlist.includes(name)) storage.set(PLAYLIST_KEY, JSON.stringify(playlist.filter((n) => n !== name)));
   }
 
   #playBar(song, start, beat) {
@@ -388,6 +436,15 @@ export class Music {
     }
     if (tune.style === 'goblin') {
       this.#goblinBar(song, start, beat, { root, third, fifth, notes });
+      return;
+    }
+    if (tune.style === 'cello') {
+      this.#celloBar(song, start, beat, { root, third, fifth, notes, lastPart });
+      return;
+    }
+    if (tune.style === 'piano' || tune.style === 'midnight') {
+      const seventh = chordFrequencies(chord)[3] * DEEPER || null;
+      this.#pianoBar(song, start, beat, { root, third, fifth, seventh, notes, section, lastPart });
       return;
     }
 
@@ -467,6 +524,103 @@ export class Music {
   }
 
   /**
+   * Piano solo. The tune is played an octave down (the recordings stop at Gb4), a little uneven in loudness,
+   * as a person plays; the first time through the left hand is softer.
+   * piano: the left hand rolls the chord in gentle eighths, up to its tenth (through its seventh, if it has
+   * one); under a long note of the tune the right hand fills in with soft chord notes, and from the second time
+   * round the tune's main notes get a harmony note underneath.
+   * midnight: a hollow low fifth on the first beat and a single soft chord note later in the bar, lots of space;
+   * its D sections double the tune an octave lower.
+   * The very last bar: the chord rolled slowly, left to ring.
+   */
+  #pianoBar(song, start, beat, { root, third, fifth, seventh, notes, section, lastPart }) {
+    const { tune } = song;
+    const barEnd = start + tune.beats * beat + 0.1;
+    const keys = (t, f, length, volume) => this.#keys(t, f, length, volume * (0.9 + Math.random() * 0.2));
+    const hand = song.part === 0 ? 0.7 : 1;
+    const flowing = tune.style === 'piano';
+    if (lastPart && song.bar === 7) {
+      [root, fifth, root * 2, third * 2, fifth * 2].forEach((f, i) => keys(start + i * 0.12, f, 3, 0.3));
+    } else if (flowing) {
+      const top = seventh ?? root * 2;
+      const pattern = tune.beats === 3
+        ? [root, fifth, top, third * 2, top, fifth]
+        : [root, fifth, top, third * 2, fifth * 2, third * 2, top, fifth];
+      pattern.forEach((f, i) => {
+        const t = start + i * beat / 2;
+        keys(t, f, barEnd - t, (i === 0 ? 0.32 : 0.2) * hand);
+      });
+      const inner = [third * 2, fifth * 2, root * 4, third * 4, ...(seventh ? [seventh * 2] : [])].sort((a, b) => b - a);
+      const under = (f) => inner.find((tone) => tone < f * 0.84);
+      for (const note of notes) {
+        if (!note.freq) continue;
+        const below = under(note.freq * MELODY);
+        if (!below) continue;
+        const t = start + note.beat * beat;
+        if (song.part >= 4 && note.beats >= 1 && note.beat % 1 === 0) keys(t, below, note.beats * beat, 0.17);
+        for (let b = 1; b < note.beats; b++) keys(t + b * beat, below, beat, 0.13);
+      }
+    } else {
+      keys(start, root, barEnd - start, 0.34 * hand);
+      keys(start, fifth, barEnd - start, 0.26 * hand);
+      keys(start + (tune.beats - 1) * beat, seventh ?? third * 2, beat + 0.1, 0.14 * hand);
+      if (seventh) keys(start + (tune.beats - 2) * beat, third * 2, 2 * beat + 0.1, 0.12 * hand);
+    }
+
+    const low = tune.style === 'midnight' && section === 'D';
+    for (const note of notes) {
+      if (!note.freq) continue;
+      const t = start + note.beat * beat;
+      const length = note.beats * beat + 0.15;
+      keys(t, note.freq * MELODY, length, song.part === 0 ? 0.42 : 0.5);
+      if (low) keys(t, note.freq * MELODY / 2, length, 0.18);
+    }
+  }
+
+  /**
+   * Cello: the tune two octaves down, deep (higher, it sounds like a violin), every note held its full length,
+   * one flowing into the next. Under it a soft
+   * guitar (a few notes of the chord, placed differently from bar to bar; rolled once in the very last bar) and
+   * the upright bass on the root once the first section is over.
+   */
+  #celloBar(song, start, beat, { root, third, fifth, notes, lastPart }) {
+    const { tune } = song;
+    if (lastPart && song.bar === 7) {
+      [root, fifth, root * 2, third * 2].forEach((f, i) => this.#note('guitar', start + i * 0.1, f, beat, 0.3));
+    } else {
+      // [beat, note] pairs
+      const picking = [
+        [[0, root], [1, fifth], [2, third * 2], [3, fifth]],
+        [[0, root], [1.5, third * 2], [2.5, root * 2]],
+        [[0, root], [1, third * 2], [2, fifth], [2.5, root * 2], [3, third * 2]],
+        [[0, root], [2, fifth], [3, third * 2]],
+      ][song.bar % 4];
+      for (const [at, f] of picking) {
+        if (at < tune.beats) this.#note('guitar', start + at * beat, f, beat, at === 0 ? 0.36 : 0.2);
+      }
+    }
+    if (song.part > 0) this.#bass(start, root, tune.beats * beat, 0.45);
+
+    for (const note of notes) {
+      if (!note.freq) continue;
+      const t = start + note.beat * beat;
+      const f = note.freq * MELODY / 2;
+      const length = note.beats * beat;
+      if (this.#samples.cello) this.#note('cello', t, f, length, song.part === 0 ? 0.3 : 0.36, { tone: 2400 });
+      else this.#note('guitar', t, f, length, 0.5);
+    }
+  }
+
+  /**
+   * A piano note held for `length` (not left to ring: the pedal is lifted at each chord); until its recordings
+   * are in, the guitar (or the modelled string) plays it instead.
+   */
+  #keys(t, f, length, volume) {
+    if (this.#samples.piano) this.#note('piano', t, f, length, volume, { ring: 0 });
+    else this.#note('guitar', t, f, length, volume);
+  }
+
+  /**
    * Dark dungeon: few notes and lots of space. A slow low guitar (one chord note a beat), a deep plucked bass
    * root, the tune two octaves down on the guitar from the first bar (softer the first time, before the bass
    * comes in), and a distant drum every other bar. The C and D sections of a long tune lift the tune an octave,
@@ -502,10 +656,11 @@ export class Music {
   /**
    * @param {Instrument} instrument
    * @param {number} length  seconds the note lasts; plucked instruments ring on after it, the others stop
-   * @param {{ tone?: number, dry?: boolean }} [options]  tone: a low-pass filter (Hz); dry: no reverb
+   * @param {{ tone?: number, dry?: boolean, ring?: number }} [options]  tone: a low-pass filter (Hz); dry: no
+   *        reverb; ring: how long it rings at least (seconds; 0: it stops after `length`), if not the instrument's
    */
   #note(instrument, t, f, length, volume, options = {}) {
-    const { tone = 0, dry = false } = options;
+    const { tone = 0, dry = false, ring = SAMPLES[instrument].ring } = options;
     const samples = this.#samples[instrument];
     if (!samples) {
       // the modelled string is worked out note by note, too much for a TV: it waits for the recordings
@@ -518,7 +673,6 @@ export class Music {
     const source = ctx.createBufferSource();
     source.buffer = sample.buffer;
     source.playbackRate.value = f / sample.freq;
-    const ring = SAMPLES[instrument].ring;
     const end = t + (ring ? Math.max(length, ring) : length + 0.08);
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(volume, t);
