@@ -34,7 +34,7 @@ Tablet/TV dashboard and phone controls for Munchkin, over your home network.
 - Levels 1–10, gear, strength, and Munchkin death rules
 - Male / female characters and character avatars
 - Munchkin-style announcer and sound effects
-- Background music: original tavern and dungeon tunes
+- Background music: original tavern, dungeon and piano tunes
 - Start page with past games
 - Game report: every player's level over the whole game
 
